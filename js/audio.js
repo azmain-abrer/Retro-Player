@@ -9,6 +9,23 @@ window.RetroAudio = (function () {
   let _onTimeUpdate = null;
   let _onEnded = null;
   let rafId = null;
+  let _iosUnlocked = false;
+
+  /**
+   * On iOS, Web Audio API routes through the "ambient" audio category which
+   * is muted by the hardware ringer/silent switch. Playing a tiny silent clip
+   * via an <audio> element switches the session to "playback" category, which
+   * ignores the ringer switch. Must be called from a user gesture.
+   */
+  function unlockIOSAudio() {
+    if (_iosUnlocked) return;
+    _iosUnlocked = true;
+
+    // Play a silent WAV through the HTML5 audio element to switch audio session
+    var silent = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=');
+    silent.volume = 0.01;
+    silent.play().catch(function () {});
+  }
 
   function getAudioContext() {
     if (!audioCtx) {
@@ -211,6 +228,7 @@ window.RetroAudio = (function () {
    * Skip button click - short, snappy mechanical click
    */
   function playSkipClick() {
+    unlockIOSAudio();
     var ctx = getAudioContext();
     _playSkipClickNow();
   }
@@ -259,6 +277,7 @@ window.RetroAudio = (function () {
    * Power button click - deeper, more resonant mechanical click/thump
    */
   function playPowerClick() {
+    unlockIOSAudio();
     var ctx = getAudioContext();
     _playPowerClickNow();
   }

@@ -1,5 +1,9 @@
 /**
  * Knob - Rotary volume knob with click (power toggle) vs drag (volume) detection
+ *
+ * Uses Pointer Events API for unified mouse + touch handling.
+ * setPointerCapture() ensures all move/up events route to the knob element,
+ * which is more reliable on mobile than document-level touch listeners.
  */
 window.Knob = (function () {
   'use strict';
@@ -19,6 +23,7 @@ window.Knob = (function () {
   var dragState = {
     active: false,
     isDragging: false,
+    pointerId: null,
     startX: 0,
     startY: 0,
     startTime: 0,
@@ -35,8 +40,14 @@ window.Knob = (function () {
     _onVolumeChange = onVolumeChange;
     _onPowerToggle = onPowerToggle;
 
-    knobEl.addEventListener('mousedown', onPointerDown);
-    knobEl.addEventListener('touchstart', onPointerDown, { passive: false });
+    // Pointer Events: unified mouse + touch + pen
+    knobEl.addEventListener('pointerdown', onPointerDown);
+    knobEl.addEventListener('pointermove', onPointerMove);
+    knobEl.addEventListener('pointerup', onPointerUp);
+    knobEl.addEventListener('pointercancel', onPointerUp);
+
+    // Fallback: prevent default touch behavior on the knob
+    knobEl.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
   }
 
   function setAngle(angle) {
@@ -60,13 +71,6 @@ window.Knob = (function () {
     };
   }
 
-  function getPointerPos(event) {
-    if (event.touches && event.touches.length > 0) {
-      return { x: event.touches[0].clientX, y: event.touches[0].clientY };
-    }
-    return { x: event.clientX, y: event.clientY };
-  }
-
   function getAngleFromPointer(pos, center) {
     var dx = pos.x - center.x;
     var dy = pos.y - center.y;
@@ -77,28 +81,30 @@ window.Knob = (function () {
 
   function onPointerDown(event) {
     event.preventDefault();
-    var pos = getPointerPos(event);
+
+    // Capture all future pointer events to this element, even if the
+    // finger/cursor moves outside its bounds. This is the key to reliable
+    // mobile drag — no document-level listeners needed.
+    knobEl.setPointerCapture(event.pointerId);
+
+    var pos = { x: event.clientX, y: event.clientY };
 
     dragState.active = true;
     dragState.isDragging = false;
+    dragState.pointerId = event.pointerId;
     dragState.startX = pos.x;
     dragState.startY = pos.y;
     dragState.startTime = Date.now();
     dragState.knobCenter = getKnobCenter();
     dragState.startAngle = getAngleFromPointer(pos, dragState.knobCenter);
     dragState.startKnobAngle = currentAngle;
-
-    document.addEventListener('mousemove', onPointerMove);
-    document.addEventListener('mouseup', onPointerUp);
-    document.addEventListener('touchmove', onPointerMove, { passive: false });
-    document.addEventListener('touchend', onPointerUp);
   }
 
   function onPointerMove(event) {
-    if (!dragState.active) return;
+    if (!dragState.active || event.pointerId !== dragState.pointerId) return;
     event.preventDefault();
 
-    var pos = getPointerPos(event);
+    var pos = { x: event.clientX, y: event.clientY };
     var dist = Math.hypot(pos.x - dragState.startX, pos.y - dragState.startY);
 
     if (dist > DRAG_THRESHOLD) {
@@ -128,7 +134,7 @@ window.Knob = (function () {
   }
 
   function onPointerUp(event) {
-    if (!dragState.active) return;
+    if (!dragState.active || event.pointerId !== dragState.pointerId) return;
 
     var elapsed = Date.now() - dragState.startTime;
 
@@ -139,11 +145,7 @@ window.Knob = (function () {
 
     dragState.active = false;
     dragState.isDragging = false;
-
-    document.removeEventListener('mousemove', onPointerMove);
-    document.removeEventListener('mouseup', onPointerUp);
-    document.removeEventListener('touchmove', onPointerMove);
-    document.removeEventListener('touchend', onPointerUp);
+    dragState.pointerId = null;
   }
 
   function updateKnobVisual() {

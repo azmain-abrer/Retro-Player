@@ -32,6 +32,8 @@ html, body {
   background: #ffffff;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  touch-action: none;        /* Prevent all browser gestures (scroll, zoom, pull-to-refresh) */
+  -webkit-overflow-scrolling: auto;
 }
 
 /* ---- Responsive Viewport ---- */
