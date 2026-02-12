@@ -1,40 +1,51 @@
 /**
  * RetroAudio - Deezer API, HTML5 Audio playback, and Web Audio API sound effects
+ *
+ * All audio (music + SFX) is routed through the Web Audio API:
+ *   audioEl → MediaElementSource → GainNode → destination
+ *
+ * This gives us:
+ *  - Real volume control on mobile (audioEl.volume is ignored on iOS)
+ *  - Click sounds that play even when the iOS ringer is off, because the
+ *    <audio> element's session forces the "playback" audio category
+ *  - A shared destination for music and SFX
  */
 window.RetroAudio = (function () {
   'use strict';
 
   let audioEl = null;
   let audioCtx = null;
+  let mediaSource = null;   // MediaElementAudioSourceNode
+  let masterGain = null;    // GainNode for volume control
   let _onTimeUpdate = null;
   let _onEnded = null;
   let rafId = null;
-  let _iosUnlocked = false;
 
   /**
-   * On iOS, Web Audio API routes through the "ambient" audio category which
-   * is muted by the hardware ringer/silent switch. Playing a tiny silent clip
-   * via an <audio> element switches the session to "playback" category, which
-   * ignores the ringer switch. Must be called from a user gesture.
+   * Lazily create the AudioContext and wire up the audio graph.
+   * Must be called from a user gesture the first time (for autoplay policy).
    */
-  function unlockIOSAudio() {
-    if (_iosUnlocked) return;
-    _iosUnlocked = true;
-
-    // Play a silent WAV through the HTML5 audio element to switch audio session
-    var silent = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=');
-    silent.volume = 0.01;
-    silent.play().catch(function () {});
-  }
-
-  function getAudioContext() {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function ensureAudioGraph() {
+    if (audioCtx) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return;
     }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-    return audioCtx;
+
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Wire: audioEl → mediaSource → masterGain → destination
+    mediaSource = audioCtx.createMediaElementSource(audioEl);
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.5; // default 50%
+    mediaSource.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+
+    // iOS: play a silent clip through the audio element to force the audio
+    // session into "playback" category (bypasses the hardware ringer switch).
+    // Without this, Web Audio SFX are muted when the ringer is off and
+    // no music has played yet.
+    audioEl.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+    audioEl.play().catch(function () {});
   }
 
   function init(onTimeUpdate, onEnded) {
@@ -42,6 +53,10 @@ window.RetroAudio = (function () {
 
     audioEl = new Audio();
     audioEl.preload = 'auto';
+    // On iOS, audioEl.volume is read-only / ignored. We set it to 1.0
+    // and let the Web Audio GainNode handle actual volume.
+    audioEl.volume = 1.0;
+    audioEl.crossOrigin = 'anonymous'; // Required for createMediaElementSource with CORS audio
     _onTimeUpdate = onTimeUpdate;
     _onEnded = onEnded;
 
@@ -140,14 +155,15 @@ window.RetroAudio = (function () {
 
   function playTrack(previewUrl, volume) {
     if (!audioEl) return;
+    ensureAudioGraph();
 
     // Always stop cleanly before starting a new track
     audioEl.pause();
     cancelAnimationFrame(rafId);
 
     audioEl.src = previewUrl;
-    audioEl.volume = volume;
     audioEl.muted = false;
+    masterGain.gain.value = volume;
     _playingPromise = audioEl.play();
     if (_playingPromise) {
       _playingPromise.catch(function () {
@@ -165,14 +181,15 @@ window.RetroAudio = (function () {
    */
   function playTrackMuted(previewUrl) {
     if (!audioEl) return;
+    ensureAudioGraph();
 
     audioEl.pause();
     cancelAnimationFrame(rafId);
 
     audioEl.src = previewUrl;
-    audioEl.volume = 0;
     audioEl.muted = true;
     audioEl.currentTime = 0;
+    masterGain.gain.value = 0;
     _playingPromise = audioEl.play();
     if (_playingPromise) {
       _playingPromise.catch(function () {
@@ -193,7 +210,7 @@ window.RetroAudio = (function () {
     if (!audioEl) return;
     audioEl.muted = false;
     audioEl.currentTime = 0;
-    audioEl.volume = volume;
+    if (masterGain) masterGain.gain.value = volume;
     startScrubberLoop();
   }
 
@@ -209,8 +226,9 @@ window.RetroAudio = (function () {
   }
 
   function setVolume(vol) {
-    if (audioEl) {
-      audioEl.volume = Math.max(0, Math.min(1, vol));
+    vol = Math.max(0, Math.min(1, vol));
+    if (masterGain) {
+      masterGain.gain.value = vol;
     }
   }
 
@@ -228,8 +246,7 @@ window.RetroAudio = (function () {
    * Skip button click - short, snappy mechanical click
    */
   function playSkipClick() {
-    unlockIOSAudio();
-    var ctx = getAudioContext();
+    ensureAudioGraph();
     _playSkipClickNow();
   }
 
@@ -277,8 +294,7 @@ window.RetroAudio = (function () {
    * Power button click - deeper, more resonant mechanical click/thump
    */
   function playPowerClick() {
-    unlockIOSAudio();
-    var ctx = getAudioContext();
+    ensureAudioGraph();
     _playPowerClickNow();
   }
 
