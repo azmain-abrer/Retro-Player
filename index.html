@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>RETROPLAY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Teko:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preload" as="image" href="assets/images/cover-congratulations.png">
+  <link rel="preload" as="image" href="assets/images/cover-im-gonna-be.png">
+  <link rel="preload" as="image" href="assets/images/cover-lemon-tree.png">
+</head>
+<body>
+  <div class="player-viewport">
+    <div class="player is-off" id="player">
+
+      <h1 class="player-title">RETROPLAY</h1>
+
+      <!-- Display Area -->
+      <div class="display">
+        <div class="display-screen">
+          <img class="display-cover display-cover-a" id="display-cover-a" src="assets/images/cover-congratulations.png" alt="Album Cover">
+          <img class="display-cover display-cover-b" id="display-cover-b" src="assets/images/cover-congratulations.png" alt="Album Cover">
+          <div class="display-overlay" id="display-overlay">
+            <div class="scrubber">
+              <span class="scrubber-time" id="scrubber-current">0:00</span>
+              <div class="scrubber-track">
+                <div class="scrubber-fill" id="scrubber-fill"></div>
+                <div class="scrubber-head" id="scrubber-head"></div>
+              </div>
+              <span class="scrubber-time scrubber-time-right" id="scrubber-remaining">-0:30</span>
+            </div>
+            <div class="display-info">
+              <div class="display-title" id="display-title">CONGRATULATIONS</div>
+              <div class="display-artist" id="display-artist">POST MALONE</div>
+            </div>
+          </div>
+          <div class="display-off" id="display-off"></div>
+        </div>
+      </div>
+
+      <!-- Controls Area -->
+      <div class="controls">
+        <!-- Forward (right position) -->
+        <button class="skip-btn skip-forward" id="btn-forward" aria-label="Next track">
+          <svg class="skip-btn-bg skip-btn-up" viewBox="0 0 126 126" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g filter="url(#btn-shadow-fwd)">
+              <circle cx="60" cy="60" r="60" fill="url(#btn-grad-fwd)"/>
+            </g>
+            <circle cx="60" cy="60" r="59.25" stroke="black" stroke-opacity="0.15" stroke-width="1"/>
+            <defs>
+              <filter id="btn-shadow-fwd" x="-6" y="-6" width="132" height="132" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+                <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+                <feOffset dx="3" dy="3"/>
+                <feGaussianBlur stdDeviation="1.5"/>
+                <feComposite in2="hardAlpha" operator="out"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0"/>
+                <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/>
+                <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+                <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+                <feOffset dx="6" dy="6"/>
+                <feGaussianBlur stdDeviation="3"/>
+                <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.8 0"/>
+                <feBlend mode="normal" in2="shape" result="effect2_innerShadow"/>
+                <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+                <feOffset dx="-6" dy="-6"/>
+                <feGaussianBlur stdDeviation="6"/>
+                <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
+                <feBlend mode="normal" in2="effect2_innerShadow" result="effect3_innerShadow"/>
+              </filter>
+              <radialGradient id="btn-grad-fwd" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(61.8874 58.1616) rotate(45.3407) scale(60.0705)">
+                <stop stop-color="#EEEEEE"/>
+                <stop offset="1" stop-color="#F8F8F8"/>
+              </radialGradient>
+            </defs>
+          </svg>
+          <svg class="skip-btn-bg skip-btn-down" viewBox="0 0 126 126" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g filter="url(#btn-pressed-fwd)">
+              <circle cx="60" cy="60" r="60" fill="#F8F8F8"/>
+            </g>
+            <circle cx="60" cy="60" r="59.25" stroke="black" stroke-opacity="0.15" stroke-width="1.5"/>
+            <defs>
+              <filter id="btn-pressed-fwd" x="0" y="0" width="126" height="126" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+                <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+                <feOffset dx="3" dy="3"/>
+                <feGaussianBlur stdDeviation="1.5"/>
+                <feComposite in2="hardAlpha" operator="out"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0"/>
+                <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/>
+                <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+              </filter>
+            </defs>
+          </svg>
+          <svg class="skip-icon skip-icon-forward" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M30.4615 36V0H36V36H30.4615ZM0 36V0L24.9231 18L0 36Z" fill="#3B3232"/>
+          </svg>
+        </button>
+
+        <!-- Volume Knob Area -->
+        <div class="knob-area" id="knob-area">
+          <!-- Arc Track (dark background arc) -->
+          <svg class="arc arc-track" viewBox="0 0 300 238.168" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M28.6475 238.168C12.3874 215.788 2.6329 189.347 0.462461 161.769C-1.70798 134.191 3.79019 106.55 16.3491 81.9014C28.908 57.2532 48.0384 36.558 71.6253 22.104C95.2122 7.64991 122.337 -3.29882e-07 150 0C177.663 3.29882e-07 204.788 7.64991 228.375 22.104C251.962 36.558 271.092 57.2532 283.651 81.9014C296.21 106.55 301.708 134.191 299.538 161.769C297.367 189.347 287.613 215.788 271.353 238.168L261.644 231.114C276.604 210.525 285.578 186.199 287.575 160.827C289.571 135.456 284.513 110.026 272.959 87.3493C261.405 64.6729 243.805 45.6334 222.105 32.3357C200.405 19.0379 175.45 12 150 12C124.55 12 99.5952 19.0379 77.8953 32.3357C56.1953 45.6334 38.5954 64.6729 27.0412 87.3493C15.487 110.026 10.4287 135.456 12.4255 160.827C14.4223 186.199 23.3964 210.525 38.3557 231.114L28.6475 238.168Z" fill="#1F1610"/>
+          </svg>
+
+          <!-- Arc Fill (orange, animated) -->
+          <svg class="arc arc-fill" id="arc-fill" viewBox="0 0 300 238.168" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M28.6475 238.168C12.3874 215.788 2.6329 189.347 0.462461 161.769C-1.70798 134.191 3.79019 106.55 16.3491 81.9014C28.908 57.2532 48.0384 36.558 71.6253 22.104C95.2122 7.64991 122.337 -3.29882e-07 150 0C177.663 3.29882e-07 204.788 7.64991 228.375 22.104C251.962 36.558 271.092 57.2532 283.651 81.9014C296.21 106.55 301.708 134.191 299.538 161.769C297.367 189.347 287.613 215.788 271.353 238.168L261.644 231.114C276.604 210.525 285.578 186.199 287.575 160.827C289.571 135.456 284.513 110.026 272.959 87.3493C261.405 64.6729 243.805 45.6334 222.105 32.3357C200.405 19.0379 175.45 12 150 12C124.55 12 99.5952 19.0379 77.8953 32.3357C56.1953 45.6334 38.5954 64.6729 27.0412 87.3493C15.487 110.026 10.4287 135.456 12.4255 160.827C14.4223 186.199 23.3964 210.525 38.3557 231.114L28.6475 238.168Z" fill="#FF680B"/>
+          </svg>
+
+          <!-- Tick marks -->
+          <svg class="arc arc-ticks" viewBox="-4 -4 304 304" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="ticks-clip">
+                <rect x="-4" y="-4" width="304" height="235"/>
+              </clipPath>
+            </defs>
+            <circle clip-path="url(#ticks-clip)" cx="148" cy="148" r="148" stroke="black" stroke-width="8" stroke-miterlimit="16" stroke-linejoin="round" stroke-dasharray="0.32 6.37 0.32 6.37"/>
+          </svg>
+
+          <!-- Bottom gap (covers dead zone) -->
+          <svg class="arc arc-gap" viewBox="0 0 242.705 68.8856" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M242.705 7.05342C228.791 26.2041 210.543 41.7899 189.451 52.5366C168.36 63.2833 145.024 68.8856 121.353 68.8856C97.681 68.8856 74.3455 63.2833 53.254 52.5366C32.1625 41.79 13.9138 26.2042 8.55904e-08 7.05347L9.7082 3.93304e-05C22.5089 17.6187 39.2977 31.9576 58.7019 41.8446C78.1061 51.7315 99.5747 56.8856 121.353 56.8856C143.13 56.8856 164.599 51.7315 184.003 41.8445C203.407 31.9576 220.196 17.6186 232.997 -4.14551e-06L242.705 7.05342Z" fill="#F8F8F8"/>
+          </svg>
+
+          <!-- Rotatable Knob -->
+          <div class="knob-shadow"></div>
+          <div class="knob" id="knob" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <div class="knob-indicator" id="knob-indicator"></div>
+          </div>
+
+          <span class="knob-label">POWER</span>
+        </div>
+
+        <!-- Backward (left position) -->
+        <button class="skip-btn skip-backward" id="btn-backward" aria-label="Previous track">
+          <svg class="skip-btn-bg skip-btn-up" viewBox="0 0 126 126" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g filter="url(#btn-shadow-bwd)">
+              <circle cx="60" cy="60" r="60" fill="url(#btn-grad-bwd)"/>
+            </g>
+            <circle cx="60" cy="60" r="59.25" stroke="black" stroke-opacity="0.15" stroke-width="1"/>
+            <defs>
+              <filter id="btn-shadow-bwd" x="-6" y="-6" width="132" height="132" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+                <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+                <feOffset dx="3" dy="3"/>
+                <feGaussianBlur stdDeviation="1.5"/>
+                <feComposite in2="hardAlpha" operator="out"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0"/>
+                <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/>
+                <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+                <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+                <feOffset dx="6" dy="6"/>
+                <feGaussianBlur stdDeviation="3"/>
+                <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.8 0"/>
+                <feBlend mode="normal" in2="shape" result="effect2_innerShadow"/>
+                <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+                <feOffset dx="-6" dy="-6"/>
+                <feGaussianBlur stdDeviation="6"/>
+                <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
+                <feBlend mode="normal" in2="effect2_innerShadow" result="effect3_innerShadow"/>
+              </filter>
+              <radialGradient id="btn-grad-bwd" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(61.8874 58.1616) rotate(45.3407) scale(60.0705)">
+                <stop stop-color="#EEEEEE"/>
+                <stop offset="1" stop-color="#F8F8F8"/>
+              </radialGradient>
+            </defs>
+          </svg>
+          <svg class="skip-btn-bg skip-btn-down" viewBox="0 0 126 126" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g filter="url(#btn-pressed-bwd)">
+              <circle cx="60" cy="60" r="60" fill="#F8F8F8"/>
+            </g>
+            <circle cx="60" cy="60" r="59.25" stroke="black" stroke-opacity="0.15" stroke-width="1.5"/>
+            <defs>
+              <filter id="btn-pressed-bwd" x="0" y="0" width="126" height="126" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+                <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+                <feOffset dx="3" dy="3"/>
+                <feGaussianBlur stdDeviation="1.5"/>
+                <feComposite in2="hardAlpha" operator="out"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0"/>
+                <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/>
+                <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+              </filter>
+            </defs>
+          </svg>
+          <svg class="skip-icon skip-icon-backward" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.53846 0V36H0V0H5.53846ZM36 0V36L11.0769 18L36 0Z" fill="#3B3232"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/knob.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

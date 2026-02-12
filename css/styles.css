@@ -1,0 +1,505 @@
+/* ============================================
+   RETROPLAY - Retro Skeuomorphic Music Player
+   ============================================ */
+
+:root {
+  --player-w: 852px;
+  --player-h: 1188px;
+  --bg: #f8f8f8;
+  --text-dark: #444;
+  --text-light: #f8f8f8;
+  --orange: #ff680b;
+  --orange-dark: #ff6100;
+  --off-dark: #1f1610;
+  --display-size: 660px;
+  --knob-size: 180px;
+  --btn-size: 120px;
+  --border-radius: 24px;
+  --knob-rotation: 0deg;
+}
+
+/* Reset */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- Responsive Viewport ---- */
+.player-viewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ---- Player Body ---- */
+.player {
+  width: var(--player-w);
+  height: var(--player-h);
+  background: radial-gradient(ellipse at 40% 35%, #ffffff 0%, #f8f8f8 50%, #f0f0f0 100%);
+  border-radius: var(--border-radius);
+  border-left: 1.5px solid rgba(0,0,0,0.1);
+  border-top: 1.5px solid rgba(0,0,0,0.1);
+  border-right: 3px solid rgba(0,0,0,0.1);
+  border-bottom: 3px solid rgba(0,0,0,0.1);
+  box-shadow:
+    12px 24px 24px rgba(0,0,0,0.2);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  transform-origin: center center;
+}
+
+/* Inner highlight overlay */
+.player::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 12px 12px 6px rgba(255,255,255,0.4);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ---- Title ---- */
+.player-title {
+  font-family: 'Teko', sans-serif;
+  font-weight: 500;
+  font-size: 48px;
+  color: var(--text-dark);
+  text-align: center;
+  letter-spacing: 0.96px;
+  line-height: 1;
+  padding-top: 44px;
+  height: 92px;
+}
+
+/* ---- Display Area ---- */
+.display {
+  position: absolute;
+  left: 96px;
+  top: 120px;
+  width: var(--display-size);
+  height: var(--display-size);
+}
+
+.display-screen {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border: solid black;
+  border-width: 12px 9px;
+  background: var(--off-dark);
+}
+
+.display-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  image-rendering: pixelated;
+  transition: opacity 0.15s ease;
+  z-index: 0;
+}
+
+.display-cover-b {
+  opacity: 0;
+}
+
+/* ---- Cover Slide Transitions ---- */
+.display-cover.slide-out-left {
+  animation: slideOutLeft 0.2s linear forwards;
+}
+
+.display-cover.slide-out-right {
+  animation: slideOutRight 0.2s linear forwards;
+}
+
+.display-cover.slide-in-left {
+  animation: slideInLeft 0.2s linear forwards;
+}
+
+.display-cover.slide-in-right {
+  animation: slideInRight 0.2s linear forwards;
+}
+
+@keyframes slideOutLeft {
+  from { transform: translateX(0); opacity: 1; }
+  to   { transform: translateX(-100%); opacity: 1; }
+}
+
+@keyframes slideOutRight {
+  from { transform: translateX(0); opacity: 1; }
+  to   { transform: translateX(100%); opacity: 1; }
+}
+
+@keyframes slideInLeft {
+  from { transform: translateX(100%); opacity: 1; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(-100%); opacity: 1; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+
+/* Overlay fading during slide transition */
+.display-overlay.is-fading {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* Slight white overlay matching Figma */
+.display-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.1);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.display-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 39px 36px;
+  transition: opacity 0.15s ease;
+  z-index: 2;
+}
+
+.display-off {
+  position: absolute;
+  inset: 0;
+  background: var(--off-dark);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ---- Scrubber ---- */
+.scrubber {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.scrubber-time {
+  font-family: 'Jersey 10', cursive;
+  font-size: 36px;
+  color: var(--text-light);
+  letter-spacing: 0.72px;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 60px;
+}
+
+.scrubber-time-right {
+  text-align: right;
+  min-width: 72px;
+}
+
+.scrubber-track {
+  flex: 1;
+  height: 8px;
+  background: rgba(255,255,255,0.4);
+  position: relative;
+  min-width: 0;
+}
+
+.scrubber-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0%;
+  background: white;
+}
+
+.scrubber-head {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 24px;
+  height: 24px;
+  background: white;
+  transform: translate(-50%, -50%);
+}
+
+/* ---- Display Info ---- */
+.display-info {
+  text-align: center;
+}
+
+.display-title {
+  font-family: 'Jersey 10', cursive;
+  font-size: 84px;
+  color: var(--text-light);
+  letter-spacing: 1.68px;
+  line-height: 1;
+  text-align: center;
+}
+
+.display-artist {
+  font-family: 'Jersey 10', cursive;
+  font-size: 36px;
+  color: var(--text-light);
+  letter-spacing: 0.72px;
+  line-height: 1;
+  text-align: center;
+  margin-top: 8px;
+}
+
+/* ---- Controls Layout ---- */
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 840px;
+  height: 348px; /* from top 840 to bottom 1188 */
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+/* ---- Skip Buttons ---- */
+.skip-btn {
+  width: var(--btn-size);
+  height: var(--btn-size);
+  border: none;
+  background: none;
+  cursor: pointer;
+  position: absolute;
+  padding: 0;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  top: 90px; /* buttons at y=930, controls start at y=840 */
+}
+
+.skip-forward {
+  left: 648px;
+}
+
+.skip-backward {
+  left: 84px;
+}
+
+.skip-btn-bg {
+  width: 126px;
+  height: 126px;
+  position: absolute;
+  top: -3px;
+  left: -3px;
+}
+
+.skip-icon {
+  position: absolute;
+  top: calc(50% - 1.5px);
+  left: 47.5%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  pointer-events: none;
+}
+
+.skip-icon-forward {
+  left: calc(47.5% + 1.5px);
+}
+
+.skip-icon-backward {
+  left: calc(47.5% - 1.5px);
+}
+
+/* Pressed state: swap SVGs */
+.skip-btn .skip-btn-down {
+  display: none;
+}
+
+.skip-btn.is-pressed .skip-btn-up {
+  display: none;
+}
+
+.skip-btn.is-pressed .skip-btn-down {
+  display: block;
+}
+
+/* ---- Knob Area ---- */
+.knob-area {
+  width: 300px;
+  height: 300px;
+  position: absolute;
+  left: 276px;
+  top: 0;
+}
+
+.arc {
+  position: absolute;
+  pointer-events: none;
+}
+
+.arc-track {
+  width: 300px;
+  height: 238.168px;
+  top: 0;
+  left: 0;
+}
+
+.arc-fill {
+  width: 300px;
+  height: 238.168px;
+  top: 0;
+  left: 0;
+  transition: clip-path 0.05s linear;
+}
+
+.arc-ticks {
+  width: 296px;
+  height: 296px;
+  top: 2px;
+  left: 2px;
+  opacity: 0.7;
+  z-index: 1;
+}
+
+.arc-gap {
+  display: none;
+}
+
+.knob-label {
+  position: absolute;
+  top: 264px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Teko', sans-serif;
+  font-weight: 500;
+  font-size: 24px;
+  color: var(--text-dark);
+  text-align: center;
+  line-height: 1;
+  letter-spacing: 0.48px;
+  pointer-events: none;
+}
+
+/* ---- Knob Shadow (non-rotating) ---- */
+.knob-shadow {
+  width: var(--knob-size);
+  height: var(--knob-size);
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 6px 12px 24px rgba(0,0,0,0.2);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ---- Knob ---- */
+.knob {
+  width: var(--knob-size);
+  height: var(--knob-size);
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(var(--knob-rotation));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+/* Knob gradient (counter-rotated to stay fixed relative to light source) */
+.knob::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135.341deg, #ffffff 14.614%, #eeeeee 85.409%);
+  transform: rotate(calc(-1 * var(--knob-rotation)));
+}
+
+/* Knob inner highlight (counter-rotated to stay fixed relative to light source) */
+.knob::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 12px 12px 6px white;
+  pointer-events: none;
+  transform: rotate(calc(-1 * var(--knob-rotation)));
+}
+
+.knob:active {
+  cursor: grabbing;
+}
+
+.knob-indicator {
+  width: 6px;
+  height: 24px;
+  background: linear-gradient(to bottom, var(--orange), var(--orange-dark));
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  transition: background 0.15s ease;
+  z-index: 1;
+}
+
+/* ---- Off State ---- */
+.player.is-off .display-off {
+  opacity: 1;
+}
+
+.player.is-off .display-cover {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+.player.is-off .display-overlay {
+  opacity: 0;
+}
+
+.player.is-off .knob-indicator {
+  background: var(--off-dark);
+}
+
+.player.is-off .arc-fill {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.player.is-off .skip-btn {
+  opacity: 0.9;
+}
+
+/* ---- Focus states for accessibility ---- */
+.skip-btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
